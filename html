@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Propose Day</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&amp;family=Quicksand:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg-color: #FFF0F3;
+      --surface-color: #FFFFFF;
+      --text-color: #5C2434;
+      --primary-action: #E8587A;
+      --secondary-action: #F4A7B9;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .app-wrapper {
+      height: 100%;
+      width: 100%;
+      overflow: auto;
+      font-family: 'Quicksand', sans-serif;
+    }
+
+    .playfair {
+      font-family: 'Playfair Display', serif;
+    }
+
+    /* Floating hearts background */
+    .heart-particle {
+      position: fixed;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 0;
+      animation: floatUp linear forwards;
+    }
+
+    @keyframes floatUp {
+      0% {
+        opacity: 0;
+        transform: translateY(0) scale(0.5) rotate(0deg);
+      }
+      10% {
+        opacity: 0.7;
+      }
+      90% {
+        opacity: 0.3;
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-600px) scale(1.2) rotate(25deg);
+      }
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes pulse-glow {
+      0%, 100% {
+        box-shadow: 0 0 20px rgba(232, 88, 122, 0.3), 0 0 40px rgba(232, 88, 122, 0.1);
+      }
+      50% {
+        box-shadow: 0 0 30px rgba(232, 88, 122, 0.5), 0 0 60px rgba(232, 88, 122, 0.2);
+      }
+    }
+
+    @keyframes gentle-bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      14% { transform: scale(1.15); }
+      28% { transform: scale(1); }
+      42% { transform: scale(1.1); }
+      56% { transform: scale(1); }
+    }
+
+    @keyframes shimmer {
+      0% { background-position: -200% center; }
+      100% { background-position: 200% center; }
+    }
+
+    @keyframes confetti-fall {
+      0% {
+        opacity: 1;
+        transform: translateY(-20px) rotate(0deg) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(400px) rotate(720deg) scale(0.5);
+      }
+    }
+
+    @keyframes celebration-scale {
+      0% { transform: scale(0.3); opacity: 0; }
+      50% { transform: scale(1.1); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .fade-in-up {
+      animation: fadeInUp 0.8s ease-out forwards;
+    }
+
+    .delay-1 { animation-delay: 0.2s; opacity: 0; }
+    .delay-2 { animation-delay: 0.5s; opacity: 0; }
+    .delay-3 { animation-delay: 0.8s; opacity: 0; }
+    .delay-4 { animation-delay: 1.1s; opacity: 0; }
+
+    .yes-btn {
+      transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      animation: pulse-glow 2s ease-in-out infinite, gentle-bounce 3s ease-in-out infinite;
+    }
+
+    .yes-btn:hover {
+      transform: scale(1.08) translateY(-2px);
+    }
+
+    .no-btn {
+      transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .main-heart-icon {
+      animation: heartbeat 2s ease-in-out infinite;
+      display: inline-block;
+    }
+
+    .shimmer-text {
+      background: linear-gradient(
+        90deg,
+        var(--text-color) 0%,
+        var(--primary-action) 25%,
+        var(--text-color) 50%,
+        var(--primary-action) 75%,
+        var(--text-color) 100%
+      );
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: shimmer 4s linear infinite;
+    }
+
+    .confetti-piece {
+      position: fixed;
+      pointer-events: none;
+      z-index: 100;
+      animation: confetti-fall 3s ease-in forwards;
+    }
+
+    .celebration-view {
+      animation: celebration-scale 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* Decorative corner flourishes */
+    .corner-flourish {
+      position: fixed;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.15;
+    }
+
+    .proposal-card {
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(232, 88, 122, 0.15);
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full w-full" style="background-color: var(--bg-color);">
+  <div class="app-wrapper" id="appWrapper" style="background: radial-gradient(ellipse at 30% 20%, rgba(244, 167, 185, 0.25) 0%, transparent 50%), radial-gradient(ellipse at 70% 80%, rgba(232, 88, 122, 0.1) 0%, transparent 50%), var(--bg-color);"><!-- Corner SVG Flourishes -->
+   <svg class="corner-flourish top-0 left-0" width="120" height="120" viewbox="0 0 120 120" style="color: var(--primary-action);"><path d="M0 0 Q60 10 50 60 Q40 30 0 40 Z" fill="currentColor" opacity="0.5" /> <path d="M0 0 Q30 50 70 40 Q20 50 10 0 Z" fill="currentColor" opacity="0.3" />
+   </svg>
+   <svg class="corner-flourish bottom-0 right-0" width="120" height="120" viewbox="0 0 120 120" style="color: var(--primary-action); transform: rotate(180deg);"><path d="M0 0 Q60 10 50 60 Q40 30 0 40 Z" fill="currentColor" opacity="0.5" /> <path d="M0 0 Q30 50 70 40 Q20 50 10 0 Z" fill="currentColor" opacity="0.3" />
+   </svg><!-- Floating hearts container -->
+   <div id="heartsContainer"></div><!-- Main Content -->
+   <main class="relative z-10 flex items-center justify-center h-full px-4 py-8"><!-- Proposal View -->
+    <div id="proposalView" class="w-full max-w-lg mx-auto text-center"><!-- Heart Icon -->
+     <div class="fade-in-up delay-1 mb-6"><span class="main-heart-icon text-5xl sm:text-6xl" style="filter: drop-shadow(0 4px 12px rgba(232,88,122,0.3));">
+       <svg width="64" height="64" viewbox="0 0 64 64" class="inline-block" style="color: var(--primary-action);"><path d="M32 56 C32 56 6 40 6 22 C6 12 14 4 24 4 C28 4 31 6 32 9 C33 6 36 4 40 4 C50 4 58 12 58 22 C58 40 32 56 32 56Z" fill="currentColor" /> <ellipse cx="22" cy="18" rx="6" ry="4" fill="white" opacity="0.25" transform="rotate(-20 22 18)" />
+       </svg></span>
+     </div><!-- Proposal Card -->
+     <div class="proposal-card rounded-3xl p-8 sm:p-10 mx-auto fade-in-up delay-2" style="background-color: var(--surface-color); box-shadow: 0 20px 60px rgba(92, 36, 52, 0.08), 0 4px 16px rgba(232, 88, 122, 0.06);"><!-- Title -->
+      <h1 id="titleText" class="playfair text-3xl sm:text-4xl font-bold mb-4 shimmer-text" style="line-height: 1.3;">Will you be mine?</h1><!-- Message -->
+      <p id="messageText" class="text-base sm:text-lg leading-relaxed mb-8 font-light" style="color: var(--text-color); opacity: 0.85;">Every moment with you feels like a beautiful dream I never want to wake up from. You're my favorite hello and my hardest goodbye. So here I am, heart wide open, asking you…</p><!-- Divider -->
+      <div class="flex items-center justify-center gap-3 mb-8">
+       <div class="h-px w-12" style="background: linear-gradient(to right, transparent, var(--secondary-action));"></div>
+       <svg width="16" height="16" viewbox="0 0 16 16" style="color: var(--secondary-action);"><path d="M8 14 C8 14 1.5 10 1.5 5.5 C1.5 3 3.5 1 6 1 C7 1 7.8 1.5 8 2.2 C8.2 1.5 9 1 10 1 C12.5 1 14.5 3 14.5 5.5 C14.5 10 8 14 8 14Z" fill="currentColor" />
+       </svg>
+       <div class="h-px w-12" style="background: linear-gradient(to left, transparent, var(--secondary-action));"></div>
+      </div><!-- Buttons -->
+      <div class="flex flex-wrap items-center justify-center gap-4 sm:gap-6" id="buttonContainer"><button id="yesBtn" class="yes-btn rounded-full font-semibold text-white cursor-pointer border-0 outline-none focus:outline-none focus:ring-4" style="background: linear-gradient(135deg, var(--primary-action), #D64065); padding: 14px 40px; font-size: 18px; font-family: 'Quicksand', sans-serif; focus-ring-color: rgba(232,88,122,0.3);" onclick="handleYes()" aria-label="Yes, I accept"> <span id="yesBtnText">Yes 💖</span> </button> <button id="noBtn" class="no-btn rounded-full font-semibold cursor-pointer border-2 outline-none focus:outline-none focus:ring-4" style="border-color: var(--secondary-action); color: var(--secondary-action); background: transparent; padding: 14px 36px; font-size: 16px; font-family: 'Quicksand', sans-serif;" onclick="handleNo()" aria-label="No"> <span id="noBtnText">No 🙈</span> </button>
+      </div><!-- Hint text (shows after No clicks) -->
+      <p id="hintText" class="mt-4 text-sm font-light" style="color: var(--secondary-action); opacity: 0; transition: opacity 0.5s ease; min-height: 20px;"></p>
+     </div><!-- Footer whisper -->
+     <p class="fade-in-up delay-4 mt-6 text-xs tracking-wider uppercase" style="color: var(--secondary-action); letter-spacing: 0.15em;">made with love ♡</p>
+    </div><!-- Celebration View (hidden initially) -->
+    <div id="celebrationView" class="w-full max-w-lg mx-auto text-center hidden">
+     <div class="celebration-view">
+      <div class="mb-6"><span class="text-6xl sm:text-7xl inline-block main-heart-icon">
+        <svg width="80" height="80" viewbox="0 0 64 64" class="inline-block" style="color: var(--primary-action);"><path d="M32 56 C32 56 6 40 6 22 C6 12 14 4 24 4 C28 4 31 6 32 9 C33 6 36 4 40 4 C50 4 58 12 58 22 C58 40 32 56 32 56Z" fill="currentColor" /> <ellipse cx="22" cy="18" rx="6" ry="4" fill="white" opacity="0.25" transform="rotate(-20 22 18)" />
+        </svg></span>
+      </div>
+      <div class="proposal-card rounded-3xl p-8 sm:p-10 mx-auto" style="background-color: var(--surface-color); box-shadow: 0 20px 60px rgba(92, 36, 52, 0.08);">
+       <h2 id="celebrationText" class="playfair text-3xl sm:text-4xl font-bold mb-4" style="color: var(--text-color); line-height: 1.3;">You just made me the happiest person alive! 🥰</h2>
+       <p class="text-lg" style="color: var(--secondary-action);">Forever starts now ✨</p>
+       <div class="mt-6 flex justify-center gap-2"><span class="text-2xl" style="animation: gentle-bounce 1.5s ease-in-out infinite;">💕</span> <span class="text-2xl" style="animation: gentle-bounce 1.5s ease-in-out 0.2s infinite;">💗</span> <span class="text-2xl" style="animation: gentle-bounce 1.5s ease-in-out 0.4s infinite;">💖</span>
+       </div>
+      </div>
+     </div>
+    </div>
+   </main>
+  </div>
+  <script>
+    // State
+    let noClickCount = 0;
+    let yesScale = 1;
+    let noScale = 1;
+
+    const noHints = [
+      "Are you sure? 🥺",
+      "Think again… please? 💭",
+      "My heart is waiting… 💓",
+      "You're breaking my heart! 💔",
+      "One more chance? 🙏",
+      "I'll keep asking forever… 🌹",
+      "The button says what the heart knows 💗",
+      "Okay but… really? 😢"
+    ];
+
+    // Floating hearts
+    function createFloatingHeart() {
+      const container = document.getElementById('heartsContainer');
+      if (!container) return;
+      const heart = document.createElement('div');
+      heart.className = 'heart-particle';
+      const size = 12 + Math.random() * 18;
+      const left = Math.random() * 100;
+      const duration = 6 + Math.random() * 8;
+      const delay = Math.random() * 3;
+      const hearts = ['♡', '♥', '❤'];
+      heart.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+      heart.style.cssText = `
+        left: ${left}%;
+        bottom: -20px;
+        font-size: ${size}px;
+        color: var(--secondary-action);
+        animation-duration: ${duration}s;
+        animation-delay: ${delay}s;
+      `;
+      container.appendChild(heart);
+      setTimeout(() => heart.remove(), (duration + delay) * 1000);
+    }
+
+    // Start floating hearts
+    setInterval(createFloatingHeart, 1800);
+    for (let i = 0; i < 4; i++) setTimeout(createFloatingHeart, i * 400);
+
+    function handleYes() {
+      // Confetti burst
+      launchConfetti();
+
+      // Show celebration
+      const proposalView = document.getElementById('proposalView');
+      const celebrationView = document.getElementById('celebrationView');
+
+      proposalView.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
+      proposalView.style.opacity = '0';
+      proposalView.style.transform = 'scale(0.95)';
+
+      setTimeout(() => {
+        proposalView.classList.add('hidden');
+        celebrationView.classList.remove('hidden');
+      }, 400);
+    }
+
+    function handleNo() {
+      noClickCount++;
+      const noBtn = document.getElementById('noBtn');
+      const yesBtn = document.getElementById('yesBtn');
+      const hintText = document.getElementById('hintText');
+
+      // Shrink No button
+      noScale = Math.max(0.3, noScale - 0.12);
+      noBtn.style.transform = `scale(${noScale})`;
+      noBtn.style.opacity = Math.max(0.4, 1 - noClickCount * 0.1);
+
+      // Grow Yes button
+      yesScale = Math.min(1.6, yesScale + 0.08);
+      yesBtn.style.fontSize = `${18 + noClickCount * 2}px`;
+      yesBtn.style.padding = `${14 + noClickCount * 2}px ${40 + noClickCount * 4}px`;
+
+      // Show hint
+      const hintIndex = Math.min(noClickCount - 1, noHints.length - 1);
+      hintText.textContent = noHints[hintIndex];
+      hintText.style.opacity = '1';
+
+      // Shake No button
+      noBtn.style.transform = `scale(${noScale}) rotate(${(Math.random() - 0.5) * 10}deg)`;
+      setTimeout(() => {
+        noBtn.style.transform = `scale(${noScale})`;
+      }, 300);
+
+      // If too small, move randomly
+      if (noClickCount > 4) {
+        const container = document.getElementById('buttonContainer');
+        const rect = container.getBoundingClientRect();
+        const offsetX = (Math.random() - 0.5) * 60;
+        const offsetY = (Math.random() - 0.5) * 20;
+        noBtn.style.transform = `scale(${noScale}) translate(${offsetX}px, ${offsetY}px)`;
+      }
+    }
+
+    function launchConfetti() {
+      const colors = ['#E8587A', '#F4A7B9', '#FFD1DC', '#FF6B8A', '#FFA5B8', '#FFE0E8'];
+      const shapes = ['♥', '♡', '✦', '●', '★'];
+      for (let i = 0; i < 50; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.textContent = shapes[Math.floor(Math.random() * shapes.length)];
+        piece.style.cssText = `
+          left: ${Math.random() * 100}%;
+          top: -10px;
+          font-size: ${10 + Math.random() * 20}px;
+          color: ${colors[Math.floor(Math.random() * colors.length)]};
+          animation-duration: ${2 + Math.random() * 2}s;
+          animation-delay: ${Math.random() * 0.8}s;
+        `;
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 5000);
+      }
+    }
+
+    // Element SDK
+    const defaultConfig = {
+      proposal_title: "Will you be mine?",
+      proposal_message: "Every moment with you feels like a beautiful dream I never want to wake up from. You're my favorite hello and my hardest goodbye. So here I am, heart wide open, asking you…",
+      yes_button_text: "Yes 💖",
+      no_button_text: "No 🙈",
+      celebration_message: "You just made me the happiest person alive! 🥰",
+      background_color: "#FFF0F3",
+      surface_color: "#FFFFFF",
+      text_color: "#5C2434",
+      primary_action: "#E8587A",
+      secondary_action: "#F4A7B9",
+      font_family: "Playfair Display",
+      font_size: 16
+    };
+
+    function applyConfig(config) {
+      const c = { ...defaultConfig, ...config };
+
+      // Colors
+      document.documentElement.style.setProperty('--bg-color', c.background_color);
+      document.documentElement.style.setProperty('--surface-color', c.surface_color);
+      document.documentElement.style.setProperty('--text-color', c.text_color);
+      document.documentElement.style.setProperty('--primary-action', c.primary_action);
+      document.documentElement.style.setProperty('--secondary-action', c.secondary_action);
+
+      // Background gradient
+      const wrapper = document.getElementById('appWrapper');
+      if (wrapper) {
+        wrapper.style.background = `radial-gradient(ellipse at 30% 20%, ${c.secondary_action}40 0%, transparent 50%), radial-gradient(ellipse at 70% 80%, ${c.primary_action}1A 0%, transparent 50%), ${c.background_color}`;
+      }
+
+      // Yes button gradient
+      const yesBtn = document.getElementById('yesBtn');
+      if (yesBtn) {
+        yesBtn.style.background = `linear-gradient(135deg, ${c.primary_action}, ${adjustColor(c.primary_action, -20)})`;
+      }
+
+      // Text content
+      const titleEl = document.getElementById('titleText');
+      if (titleEl) titleEl.textContent = c.proposal_title;
+
+      const msgEl = document.getElementById('messageText');
+      if (msgEl) msgEl.textContent = c.proposal_message;
+
+      const yesBtnTextEl = document.getElementById('yesBtnText');
+      if (yesBtnTextEl) yesBtnTextEl.textContent = c.yes_button_text;
+
+      const noBtnTextEl = document.getElementById('noBtnText');
+      if (noBtnTextEl) noBtnTextEl.textContent = c.no_button_text;
+
+      const celebrationEl = document.getElementById('celebrationText');
+      if (celebrationEl) celebrationEl.textContent = c.celebration_message;
+
+      // Font family
+      const customFont = c.font_family || defaultConfig.font_family;
+      const headingStack = `${customFont}, 'Playfair Display', serif`;
+      const bodyStack = `'Quicksand', ${customFont}, sans-serif`;
+
+      if (titleEl) titleEl.style.fontFamily = headingStack;
+      if (celebrationEl) celebrationEl.style.fontFamily = headingStack;
+      if (msgEl) msgEl.style.fontFamily = bodyStack;
+
+      // Font size scaling
+      const baseSize = c.font_size || defaultConfig.font_size;
+      if (titleEl) titleEl.style.fontSize = `${baseSize * 2.2}px`;
+      if (msgEl) msgEl.style.fontSize = `${baseSize * 1.05}px`;
+      if (celebrationEl) celebrationEl.style.fontSize = `${baseSize * 2.2}px`;
+    }
+
+    function adjustColor(hex, amount) {
+      const num = parseInt(hex.replace('#', ''), 16);
+      let r = Math.min(255, Math.max(0, (num >> 16) + amount));
+      let g = Math.min(255, Math.max(0, ((num >> 8) & 0x00FF) + amount));
+      let b = Math.min(255, Math.max(0, (num & 0x0000FF) + amount));
+      return `#${((r << 16) | (g << 8) | b).toString(16).padStart(6, '0')}`;
+    }
+
+    // Initialize Element SDK
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig: defaultConfig,
+        onConfigChange: async (config) => {
+          applyConfig(config);
+        },
+        mapToCapabilities: (config) => {
+          const c = { ...defaultConfig, ...config };
+          return {
+            recolorables: [
+              {
+                get: () => c.background_color || defaultConfig.background_color,
+                set: (v) => { c.background_color = v; window.elementSdk.setConfig({ background_color: v }); }
+              },
+              {
+                get: () => c.surface_color || defaultConfig.surface_color,
+                set: (v) => { c.surface_color = v; window.elementSdk.setConfig({ surface_color: v }); }
+              },
+              {
+                get: () => c.text_color || defaultConfig.text_color,
+                set: (v) => { c.text_color = v; window.elementSdk.setConfig({ text_color: v }); }
+              },
+              {
+                get: () => c.primary_action || defaultConfig.primary_action,
+                set: (v) => { c.primary_action = v; window.elementSdk.setConfig({ primary_action: v }); }
+              },
+              {
+                get: () => c.secondary_action || defaultConfig.secondary_action,
+                set: (v) => { c.secondary_action = v; window.elementSdk.setConfig({ secondary_action: v }); }
+              }
+            ],
+            borderables: [],
+            fontE
